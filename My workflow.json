@@ -1,0 +1,245 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "your review",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "NAME",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CONTACT",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "EMAIL ID",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "your review",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        16,
+        0
+      ],
+      "id": "23f5658f-b30c-4ece-ba5d-f905b7a9cc2e",
+      "name": "On form submission",
+      "webhookId": "732d150d-cd6e-4596-993f-636cc38e33fd"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Tc7cS8NmNQ1QVNXo26MZph4Nye1lJ5WmTCewi4-m_Ho",
+          "mode": "list",
+          "cachedResultName": "LEAD 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tc7cS8NmNQ1QVNXo26MZph4Nye1lJ5WmTCewi4-m_Ho/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tc7cS8NmNQ1QVNXo26MZph4Nye1lJ5WmTCewi4-m_Ho/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NAME ": "={{ $json.NAME }}",
+            "CONTACT": "={{ $json.CONTACT }}",
+            "EMAIL ID": "={{ $json['EMAIL ID'] }}",
+            "your review": "={{ $json['your review'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NAME ",
+              "displayName": "NAME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CONTACT",
+              "displayName": "CONTACT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EMAIL ID",
+              "displayName": "EMAIL ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "your review",
+              "displayName": "your review",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8f681466-a159-4c3b-9e3e-4705eae3cfcb",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "i6TtPOR0lGgh6LXZ",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer feedback assistant.\n\nForm submission details:\nName:{{ $json['NAME '] }} \nContact:{{ $json.CONTACT }}\nEmail: {{ $json['EMAIL ID'] }}\nReview:{{ $json['your review'] }}\n\nGenerate a short reply message thanking the user by name for submitting their feedback. \nMention their review sentiment and appreciate their time.\n\nReturn only the message text.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a458ac2f-6ed6-4644-a188-38bb598ccbdc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        432,
+        240
+      ],
+      "id": "1920c5bb-f28d-4b36-a75d-c63cc34205ff",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gWDXT4rH0ZIhQauC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['EMAIL ID'] }}",
+        "subject": "Thank You for Your Review!",
+        "message": "=Hello,  Thank you for taking the time to share your review about RJ Laptop Company. Your feedback means a lot to us and helps us improve our products and services.  We are glad to hear about your experience, and we truly appreciate your support.  If you ever need assistance or have any questions about your laptop, feel free to contact us anytime.  Best regards, RJ Laptop Company Customer Support",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "80cdc3d5-ddc9-43e5-bd18-c95a88ddfbfa",
+      "name": "Send a message",
+      "webhookId": "4b59c899-60ea-4a7f-8fc5-e125daead018",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UIwC35vfuV5dTvet",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "22c687e4-64f6-43a3-8d27-bf05938eed98",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee2a7aef703cbe43f802d57f49012207be4ac0a5a64d3320c5ae643b75d4b7aa"
+  },
+  "id": "mVVXfsoVPZjPN99J",
+  "tags": []
+}
